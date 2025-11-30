@@ -8,27 +8,35 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/login.jsx";
-import AuthProvider from "./contexts/AuthContext";
+import { AuthProvider } from "./contexts/AuthContext.jsx";
+import Userpf from "./pages/userpf.jsx";
 
+import Courses from "./pages/Courses.jsx";
 if (process.env.NODE_ENV === "development") {
-  makeServer();
+  import("./mirage/server").then(({ makeServer }) => {
+    makeServer();
+  });
 }
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App></App>,
   children: [{ path: "/", element: <Home /> },
-    { path: "/login", element: <Login /> }
+    { path: "/login", element: <Login /> },
+      { path: "/courses", element: <Courses /> },
+        { path: "/pf", element: <Userpf /> }
     ],
   },
 ]);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
+   <AuthProvider>
       <RouterProvider router={router} />
       <PWAPrompt copyTitle='PWA'/>
-    </AuthProvider>
+   </AuthProvider>
+    
+ 
   </StrictMode>
 )
 

@@ -1,17 +1,17 @@
-import React from 'react';
-import { Outlet } from 'react-router-dom';
-import Nav from './components/sidebar.jsx';
+import React from "react";
+import { Outlet } from "react-router-dom";
+import Nav from "./components/sidebar.jsx";
 
-function AdminLayout() {
+function App() {
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
-      
-      {/* Sidebar / Nav */}
+
+      {/* Sidebar */}
       <div className="w-full md:w-64 flex-shrink-0 bg-white shadow-md">
         <Nav />
       </div>
 
-      {/* Main content */}
+      {/* Main Content */}
       <div className="flex-1 p-4 md:p-8">
         <Outlet />
       </div>
@@ -19,4 +19,4 @@ function AdminLayout() {
   );
 }
 
-export default AdminLayout;
+export default App;
