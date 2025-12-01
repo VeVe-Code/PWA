@@ -96,7 +96,13 @@ export function makeServer({ environment = 'development' } = {}) {
 
 
 
-
+server.create('assessment', {
+  id: 'a2',
+  title: 'Summative Exam',
+  formType: 'summative',
+  ownerId: 'u2',
+  status: 'published'
+});
   server.create("student", {
     id: 1,
     name: "John Doe",
@@ -317,13 +323,18 @@ this.post("/login", (schema, request) => {
         return new Response(204);
       });
 
-      this.get('/iam/my-students', (schema, request) => {
-        const user = requireAuth(request);
-        if (user instanceof Response) return user;
-        if (user.role !== 'teacher') return new Response(403, {}, { error: 'Forbidden' });
-        const students = schema.where('student', { teacherId: user.id }).models.map(m => m.attrs);
-        return students;
-      });
+   this.get('/api/iam/my-students', (schema, request) => {
+    const user = requireAuth(request);
+    if (user instanceof Response) return user;
+
+    if (user.role !== 'teacher')
+        return new Response(403, {}, { error: 'Forbidden' });
+
+    const students = schema.where('student', { teacherId: user.id })
+                           .models.map(m => m.attrs);
+
+    return { students };
+});
 
       // ---------- 3. Profile ----------
       this.get('/profile', (schema, request) => {

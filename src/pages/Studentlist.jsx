@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router";
 
 export default function StudentsList() {
 const [students, setStudents] = useState([]);
@@ -24,16 +25,23 @@ if (!res.ok) throw new Error("Failed to fetch students");
 
 };
 
+
+
+
 useEffect(() => {
 fetchStudents();
 }, []);
 
+
+
 return ( <div className="p-6">
-{/* Page Header */} <div className="flex justify-between items-center mb-6"> <h1 className="text-2xl font-semibold text-gray-800">Students</h1> <button
+{/* Page Header */} <div className="flex justify-between items-center mb-6"> <h1 className="text-2xl font-semibold text-gray-800">Students</h1> <div className="flex gap-4">
+  <button
        onClick={fetchStudents}
        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
      >
-Refresh </button> </div>
+Refresh </button> 
+ <Link to="/mystudents"> <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">My Students</button></Link></div></div>
 
 
   {/* Search */}
@@ -60,6 +68,7 @@ Refresh </button> </div>
   {/* Students Table */}
   {!loading && !error && (
     <div className="overflow-x-auto shadow rounded-lg">
+     
       <table className="w-full table-auto">
         <thead className="bg-gray-100">
           <tr>
