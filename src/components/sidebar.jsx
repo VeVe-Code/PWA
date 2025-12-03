@@ -30,9 +30,9 @@ const menuItems = [
 { name: 'Dashboard', to: '/admin/orders', icon: <Home className="w-5 h-5" /> },
 { name: 'Studentlist', to: '/Studentlist', icon: <BookOpen className="w-5 h-5" /> },
 { name: 'Assessment', to: '/assessment', icon: <BookOpen className="w-5 h-5" /> },
-{ name: 'Lecturers', to: '/admin/lecturers', icon: <User className="w-5 h-5" /> },
-{ name: 'Contact Us', to: '/admin/admincontactus', icon: <Mail className="w-5 h-5" /> },
-{ name: 'BEA Info', to: '/admin/data', icon: <Info className="w-5 h-5" /> },
+{ name: 'Courses', to: '/Courses', icon: <User className="w-5 h-5" /> },
+{ name: 'UserList', to: '/Users', icon: <Mail className="w-5 h-5" /> },
+{ name: 'News', to: '/News', icon: <Info className="w-5 h-5" /> },
 ];
 
 return (

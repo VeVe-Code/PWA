@@ -669,6 +669,21 @@ this.post("/login", (schema, request) => {
         if (!up) return new Response(404, {}, { error: 'Not Found' });
         return up.attrs;
       });
+      this.get("/news/:id", (schema, request) => {
+  const id = request.params.id;
+  const item = schema.find("news", id);
+  return item ? item.attrs : new Response(404);
+ });
+ this.put("/news/:id", (schema, request) => {
+  const id = request.params.id;
+  const body = JSON.parse(request.requestBody);
+  const item = schema.find("news", id);
+
+  if (!item) return new Response(404, {}, { error: "Not Found" });
+
+  item.update(body);
+  return item.attrs;
+});
 
       // ---------- 13. Orders ----------
       this.get('/orders', (schema, request) => {
