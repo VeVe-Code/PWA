@@ -11,7 +11,6 @@ export default function NewsList() {
         headers: { "x-mock-user": "u1" } // admin
       });
 
-      // API returns an ARRAY
       let data = res.data;
 
       if (!Array.isArray(data)) {
@@ -26,13 +25,30 @@ export default function NewsList() {
     }
   };
 
+  // ✅ DELETE API
+  const deleteNews = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this news item?"))
+      return;
+
+    try {
+      await axios.delete(`/api/news/${id}`, {
+        headers: { "x-mock-user": "u1" } // admin
+      });
+
+      // Refresh list after deletion
+      fetchNews();
+    } catch (err) {
+      console.error("Delete failed:", err);
+      alert("Failed to delete news.");
+    }
+  };
+
   useEffect(() => {
     fetchNews();
   }, []);
 
   return (
     <div className="p-6">
-    
       <div className="flex justify-between mb-4">
         <h1 className="text-xl font-bold">Manage News</h1>
         <Link to="/News/create">
@@ -64,7 +80,12 @@ export default function NewsList() {
                     Edit
                   </button>
                 </Link>
-                <button className="px-2 py-1 bg-red-500 text-white">
+
+                {/* ✅ DELETE BUTTON */}
+                <button
+                  onClick={() => deleteNews(n.id)}
+                  className="px-2 py-1 bg-red-500 text-white"
+                >
                   Delete
                 </button>
               </td>

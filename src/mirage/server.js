@@ -674,6 +674,10 @@ this.post("/login", (schema, request) => {
   const item = schema.find("news", id);
   return item ? item.attrs : new Response(404);
  });
+ this.del("/news/:id", (schema, request) => {
+  let id = request.params.id;
+  return schema.news.find(id).destroy();
+});
  this.put("/news/:id", (schema, request) => {
   const id = request.params.id;
   const body = JSON.parse(request.requestBody);
@@ -811,27 +815,79 @@ this.post("/login", (schema, request) => {
       });
 
       // ---------- 19. Banners ----------
-      this.get('/banners', (schema, request) => {
-        let banners = schema.all('banner').models.map(m => m.attrs);
-        if (request.queryParams.status && request.queryParams.status !== 'all') banners = banners.filter(b => b.status === request.queryParams.status);
-        return banners;
-      });
+//       this.get('/banners', (schema, request) => {
+//         let banners = schema.all('banner').models.map(m => m.attrs);
+//         if (request.queryParams.status && request.queryParams.status !== 'all') banners = banners.filter(b => b.status === request.queryParams.status);
+//         return banners;
+//       });
+//     this.put("/banners/:id", (schema, request) => {
+//   let id = request.params.id;
+//   let attrs = JSON.parse(request.requestBody);
+//   let banner = schema.banners.find(id);
+//   return banner.update(attrs);
+// });
+//       this.post('/banners', (schema, request) => {
+//         const body = getJson(request);
+//         const b = schema.create('banner', { id: `b${Date.now()}`, ...body });
+//         return new Response(201, {}, b.attrs);
+//       });
 
-      this.post('/banners', (schema, request) => {
-        const body = getJson(request);
-        const b = schema.create('banner', { id: `b${Date.now()}`, ...body });
-        return new Response(201, {}, b.attrs);
-      });
-
-      this.get('/banners/active', (schema) => schema.where('banner', { status: 'active' }).models.map(m => m.attrs));
-      this.get('/banners/list', (schema, request) => {
-        const list = schema.all('banner').models.map(m => m.attrs);
-        const p = paginate(list, request);
-        return { banners: p.items, total: p.total, page: p.page, pageSize: p.pageSize };
-      });
-      this.get('/banners/item/:id', (schema, request) => schema.find('banner', request.params.id) || new Response(404, {}, { error: 'Not Found' }));
+//       this.get('/banners/active', (schema) => schema.where('banner', { status: 'active' }).models.map(m => m.attrs));
+//       this.get('/banners/list', (schema, request) => {
+//         const list = schema.all('banner').models.map(m => m.attrs);
+//         const p = paginate(list, request);
+//         return { banners: p.items, total: p.total, page: p.page, pageSize: p.pageSize };
+//       });
+//       this.get('/banners/item/:id', (schema, request) => schema.find('banner', request.params.id) || new Response(404, {}, { error: 'Not Found' }));
 
       // ---------- 20. Key Schemas are modelled above ----------
+      // -------- BANNERS --------
+
+this.get('/banners', (schema, request) => {
+  let banners = schema.all('banner').models.map(m => m.attrs);
+  if (request.queryParams.status && request.queryParams.status !== 'all')
+    banners = banners.filter(b => b.status === request.queryParams.status);
+  return banners;
+});
+
+// GET single banner by ID
+this.get('/banners/:id', (schema, request) => {
+  const id = request.params.id;
+  const banner = schema.find('banner', id);
+  if (!banner) return new Response(404, {}, { error: "Not Found" });
+  return banner.attrs;
+});
+
+// CREATE
+this.post('/banners', (schema, request) => {
+  const body = JSON.parse(request.requestBody);
+  const banner = schema.create('banner', {
+    id: `b${Date.now()}`,
+    ...body
+  });
+  return new Response(201, {}, banner.attrs);
+});
+
+// UPDATE
+this.put('/banners/:id', (schema, request) => {
+  const id = request.params.id;
+  const body = JSON.parse(request.requestBody);
+  const banner = schema.find('banner', id);
+  if (!banner) return new Response(404, {}, { error: "Not Found" });
+  banner.update(body);
+  return banner.attrs;
+});
+this.delete('/banners/:id', (schema, request) => {
+  const id = request.params.id;
+  const banner = schema.find('banner', id);
+
+  if (!banner) {
+    return new Response(404, {}, { error: "Not Found" });
+  }
+
+  banner.destroy();
+  return new Response(204);
+});
 
       // Fallback for any unhandled requests under /api – return 404 with JSON
       this.passthrough((request) => {

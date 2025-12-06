@@ -33,6 +33,8 @@ const menuItems = [
 { name: 'Courses', to: '/Courses', icon: <User className="w-5 h-5" /> },
 { name: 'UserList', to: '/Users', icon: <Mail className="w-5 h-5" /> },
 { name: 'News', to: '/News', icon: <Info className="w-5 h-5" /> },
+{ name: 'Banner', to: '/banner', icon: <Info className="w-5 h-5" /> },
+{ name: 'Order', to: '/orderlist', icon: <Info className="w-5 h-5" /> },
 ];
 
 return (

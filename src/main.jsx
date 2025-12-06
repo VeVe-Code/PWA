@@ -19,7 +19,11 @@ import CoursesCreate from './pages/CoursesCreate.jsx';
 import UserCreate from './pages/UsersCreate.jsx';
 import UserNews from './pages/News.jsx';
 import NewsCreate from './pages/NewsCreate.jsx';
-
+import Bannerlist from './pages/Bannerlist.jsx';
+import BannerCreate from './pages/BannerCreate.jsx';
+import Orderlist from './pages/Orderlist.jsx';
+import OrderCreate from './pages/OrderCreate.jsx';
+import OrderDetail from './pages/orderdetail.jsx';
 // 🚀 Load MirageJS only when needed
 if (import.meta.env.DEV || import.meta.env.VITE_MOCK === "true") {
   import("./mirage/server").then(({ makeServer }) => {
@@ -46,7 +50,13 @@ const router = createBrowserRouter([
       { path: "/News", element: <UserNews /> },
       { path: "/News/create", element: <NewsCreate /> },
       { path: "/News/edit/:id", element: <NewsCreate /> },
+      { path: "/Banner", element: <Bannerlist/> },
+      { path: "/Banner/create", element: <BannerCreate/> },
+      { path: "/Banner/edit/:id", element: <BannerCreate/> },
       { path: "/pf", element: <Userpf /> },
+      { path: "/orderlist", element: <Orderlist /> },
+      { path: "/orderlist/create", element: <OrderCreate /> },
+       { path: "/orderdetail/:id", element: <OrderDetail /> },
     ],
   },
 ]);
