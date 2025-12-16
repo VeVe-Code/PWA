@@ -88,8 +88,23 @@ export function makeServer({ environment = 'development' } = {}) {
       server.create('icd10', { id: 'I10', code: 'I10', description: 'Essential (primary) hypertension' });
       server.create('icd10', { id: 'E11', code: 'E11', description: 'Type 2 diabetes mellitus' });
 
-      // Scores
-      server.create('score', { id: 'sc1', studentId: 's1', year: 2025, level: '3', teacherScore: 80 });
+server.create("student", {
+  id: "s1",
+  name: "Student One",
+  course: "English",
+  teacherId: "u2",
+  year: 2025,
+  level: "3"
+});
+
+server.create("student", {
+  id: "s2",
+  name: "Student Two",
+  course: "Bio",
+  teacherId: "u2",
+  year: 2025,
+  level: "2"
+});
 
       // News
       server.create('news', { id: 'n1', title: 'Welcome to E-Portfolio', slug: 'welcome', status: 'active', contentPath: 'news/welcome.html' });
@@ -571,18 +586,117 @@ this.post("/login", (schema, request) => {
       });
 
       // ---------- 10. Scores ----------
-      this.post('/scores/students', (schema, request) => {
-        const body = getJson(request);
-        if (!body.studentId) return new Response(400, {}, { error: 'Bad Request' });
-        const s = schema.create('score', { id: `sc${Date.now()}`, ...body });
-        return s.attrs;
-      });
+//       this.post('/scores/students', (schema, request) => {
+//         const body = getJson(request);
+//         if (!body.studentId) return new Response(400, {}, { error: 'Bad Request' });
+//         const s = schema.create('score', { id: `sc${Date.now()}`, ...body });
+//         return s.attrs;
+//       });
+// //     
 
-      this.get('/scores/students/list', (schema, request) => {
-        let list = schema.all('score').models.map(m => m.attrs);
-        if (request.queryParams.year) list = list.filter(l => String(l.year) === String(request.queryParams.year));
-        return list;
-      });
+//       this.get('/scores/students/list', (schema, request) => {
+//         let list = schema.all('score').models.map(m => m.attrs);
+//         if (request.queryParams.year) list = list.filter(l => String(l.year) === String(request.queryParams.year));
+//         return list;
+//       });
+
+      // ✅ GET students for teacher (THIS WAS MISSING)
+      // this.get("/teacher/students", (schema, request) => {
+      //   const teacher = requireTeacher(request, schema);
+      //   if (teacher instanceof Response) return teacher;
+
+      //   const students = schema.students.where({
+      //     teacherId: teacher.id
+      //   }).models.map(s => s.attrs);
+
+      //   return { students };
+      // });
+      this.get("/teacher/students", (schema, request) => {
+  const user = getCurrentUser(request);
+
+  if (!user) {
+    return new Response(401, {}, { error: "Unauthorized" });
+  }
+
+  if (user.role !== "teacher") {
+    return new Response(403, {}, { error: "Forbidden" });
+  }
+
+  const students = schema.students
+    .where({ teacherId: user.id })
+    .models.map(s => s.attrs);
+
+  return { students };
+});
+
+  //     // ✅ POST score
+  //  this.post("/scores/students", (schema, request) => {
+  //       const teacher = requireTeacher(request, schema);
+  //       if (teacher instanceof Response) return teacher;
+
+  //       let body;
+  //       try {
+  //         body = JSON.parse(request.requestBody);
+  //       } catch (err) {
+  //         console.error("Invalid JSON:", request.requestBody);
+  //         return new Response(400, {}, { error: "Invalid JSON" });
+  //       }
+
+  //       const { studentId, teacherScore, year, level } = body;
+  //       if (!studentId || teacherScore == null) {
+  //         return new Response(400, {}, { error: "Missing fields" });
+  //       }
+
+  //       const student = schema.students.find(studentId);
+  //       if (!student) return new Response(404, {}, { error: "Student not found" });
+
+  //       if (student.attrs.teacherId !== teacher.id) {
+  //         return new Response(403, {}, { error: "Not your student" });
+  //       }
+
+  //       const score = schema.scores.create({
+  //         studentId,
+  //         teacherId: teacher.id,
+  //         teacherScore,
+  //         year,
+  //         level,
+  //       });
+
+  //       return score.attrs;
+  //     });
+this.post("/scores/students", (schema, request) => {
+  const user = getCurrentUser(request);
+
+  if (!user || user.role !== "teacher") {
+    return new Response(403, {}, { error: "Forbidden" });
+  }
+
+  let attrs = JSON.parse(request.requestBody);
+
+  const score = schema.scores.create({
+    ...attrs,
+    teacherId: user.id
+  });
+
+  return { message: "Score saved", score: score.attrs };
+});
+this.get("/scores/my-students", (schema, request) => {
+  const user = getCurrentUser(request);
+
+  const scores = schema.scores.all().models
+    .filter(s => s.attrs.teacherId === user.id)
+    .map(s => {
+      const student = schema.students.find(s.attrs.studentId);
+      return {
+        ...s.attrs,
+        studentName: student?.attrs.name
+      };
+    });
+
+  return { scores };
+});
+
+    
 
       this.get('/scores/students/:id', (schema, request) => {
         const s = schema.find('score', request.params.id);

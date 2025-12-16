@@ -24,6 +24,8 @@ import BannerCreate from './pages/BannerCreate.jsx';
 import Orderlist from './pages/Orderlist.jsx';
 import OrderCreate from './pages/OrderCreate.jsx';
 import OrderDetail from './pages/orderdetail.jsx';
+import TeacherScore from './pages/teacherScore.jsx';
+import StudentProfile from './components/StudentProfile.jsx';
 // 🚀 Load MirageJS only when needed
 if (import.meta.env.DEV || import.meta.env.VITE_MOCK === "true") {
   import("./mirage/server").then(({ makeServer }) => {
@@ -57,6 +59,8 @@ const router = createBrowserRouter([
       { path: "/orderlist", element: <Orderlist /> },
       { path: "/orderlist/create", element: <OrderCreate /> },
        { path: "/orderdetail/:id", element: <OrderDetail /> },
+         { path: "/teacehrScore", element: <TeacherScore /> },
+         {path: "/StudentProfile", element: <StudentProfile /> },
     ],
   },
 ]);
