@@ -159,6 +159,40 @@ server.create('assessment', {
 
       // Uploads
       server.create('upload', { id: 'up1', path: 'uploads/profile/avatar-u3.png', name: 'avatar.png' });
+      server.create("notification", {
+  id: "n1",
+  userId: "u1", // ← login user id နဲ့ တူရမယ်
+  title: "Welcome",
+  message: "This is your first notification",
+  unread: true,
+  createdAt: new Date().toISOString(),
+});
+
+server.create("notification", {
+  id: "n2",
+  userId: "u3",
+  title: "Medical Record Updated",
+  message: "Your medical record has been reviewed",
+  unread: true,
+  createdAt: new Date().toISOString(),
+});
+server.create("notification", {
+  id: "n3",
+  userId: "u3",
+  title: "Medical Record Updated",
+  message: "Your medical record has been reviewed",
+  unread: true,
+  createdAt: new Date().toISOString(),
+});
+server.create("notification", {
+  id: "n3",
+  userId: "u3",
+  title: "Medical Record Updated",
+  message: "Nay Kaung Lar",
+  unread: true,
+  createdAt: new Date().toISOString(),
+});
+
 
       // Equipment
       server.create('equipment', { id: 'eq1', name: 'ECG Machine', code: 'ECG-001' });
@@ -895,26 +929,32 @@ this.get("/scores/my-students", (schema, request) => {
       });
 
       // ---------- 16. Chat ----------
-      this.get('/chats/recent', (schema) => schema.all('chatRoom').models.map(m => m.attrs).slice(0,5));
-      this.get('/chats/rooms', (schema) => schema.all('chatRoom'));
-      this.get('/chats/:chatRoomId', (schema, request) => {
-        const room = schema.find('chatRoom', request.params.chatRoomId);
-        if (!room) return new Response(404, {}, { error: 'Not Found' });
-        return room.attrs;
-      });
+this.get('/chats/rooms', (schema) =>
+  schema.all('chatRoom').models.map(m => m.attrs)
+);
 
-      this.get('/chats/:chatRoomId/messages', (schema, request) => {
-        const roomId = request.params.chatRoomId;
-        const messages = schema.where('message', { chatRoomId: roomId }).models.map(m => m.attrs).sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
-        const p = paginate(messages, request);
-        return p.items;
-      });
+this.get('/chats/:chatRoomId/messages', (schema, request) => {
+  const roomId = request.params.chatRoomId;
 
-      this.post('/chats/:chatRoomId/messages', (schema, request) => {
-        const body = getJson(request);
-        const msg = schema.create('message', { id: `m${Date.now()}`, chatRoomId: request.params.chatRoomId, ...body, createdAt: new Date().toISOString() });
-        return new Response(201, {}, msg.attrs);
-      });
+  return schema
+    .where('message', { chatRoomId: roomId })
+    .models
+    .map(m => m.attrs)
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+});
+
+this.post('/chats/:chatRoomId/messages', (schema, request) => {
+  const body = getJson(request);
+
+  const msg = schema.create('message', {
+    id: `m${Date.now()}`,
+    chatRoomId: request.params.chatRoomId,
+    ...body,
+    createdAt: new Date().toISOString(),
+  });
+
+  return msg.attrs;
+});
 
       // ---------- 17. Health Checks ----------
       this.get('/healthz', () => ({ status: 'ok', timestamp: new Date().toISOString() }));
