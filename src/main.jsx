@@ -30,6 +30,9 @@ import MedicalRclist from './pages/MedicalRecordList.jsx';
 import Noti from './components/Noti.jsx';
 import Evalution from './pages/evaluation.jsx';
 import Chatbox from './components/Chatbox.jsx';
+import AdminLeave from './pages/AdminLeave.jsx';
+import TeacherLeave from './pages/TeacherLeave.jsx';
+import StudentLeave from './pages/StudentLeave.jsx';
 // 🚀 Load MirageJS only when needed
 if (import.meta.env.DEV || import.meta.env.VITE_MOCK === "true") {
   import("./mirage/server").then(({ makeServer }) => {
@@ -68,7 +71,10 @@ const router = createBrowserRouter([
            {path: "/MedicalRecord", element: <MedicalRclist /> },
            {path: "/Noti", element: <Noti /> },
             {path: "/Chat", element: <Chatbox /> },
-               {path: "/evaluation", element: <Evalution /> }
+               {path: "/evaluation", element: <Evalution /> },
+                {path: "/Studentleave", element: <StudentLeave /> },
+                {path: "/Teacherleave", element: <TeacherLeave /> },
+                {path: "/Adminleave", element: <AdminLeave /> }
     ],
   },
 ]);

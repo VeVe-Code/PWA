@@ -870,7 +870,10 @@ this.get("/scores/my-students", (schema, request) => {
       });
 
       // ---------- 14. Leave Management ----------
-      this.get('/leave', (schema, request) => schema.all('leave'));
+      // this.get('/leave', (schema, request) => schema.all('leave'));
+      this.get('/leave', (schema) => {
+  return schema.all('leave').models.map(m => m.attrs);
+});
 
       this.post('/leave', (schema, request) => {
         const body = getJson(request);

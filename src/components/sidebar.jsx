@@ -41,6 +41,9 @@ const menuItems = [
 {name: 'Notifications', to: '/Noti', icon: <Info className="w-5 h-5" /> },
 {name: 'Chat', to: '/Chat', icon: <Info className="w-5 h-5" /> },
 {name: 'Evaluation', to: '/evaluation', icon: <Info className="w-5 h-5" /> },
+{name: 'StudentLeave', to: '/Studentleave', icon: <Info className="w-5 h-5" /> },
+{name: 'TeacherLeave', to: '/Teacherleave', icon: <Info className="w-5 h-5" /> },
+{name: 'AdminLeave', to: '/Adminleave', icon: <Info className="w-5 h-5" /> },
 ];
 
 return (
