@@ -1,158 +1,139 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
-/* =========================
-   API FUNCTIONS
-========================= */
+/* ================= API (UNCHANGED) ================= */
 
-// Get all chat rooms
 async function fetchChatRooms(userId) {
   const res = await fetch("/api/chats/rooms", {
-    headers: {
-      "Content-Type": "application/json",
-      "x-mock-user": userId,
-    },
+    headers: { "x-mock-user": userId },
   });
-  return await res.json();
+  return res.json();
 }
 
-// Get messages in a room
 async function fetchMessages(roomId, userId) {
   const res = await fetch(`/api/chats/${roomId}/messages`, {
-    headers: {
-      "Content-Type": "application/json",
-      "x-mock-user": userId,
-    },
+    headers: { "x-mock-user": userId },
   });
-  return await res.json();
+  return res.json();
 }
 
-// Send message
 async function sendMessage(roomId, text, userId) {
   const res = await fetch(`/api/chats/${roomId}/messages`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-mock-user": userId,
-    },
-    body: JSON.stringify({
-      senderId: userId,
-      content: text, // ✅ FIX HERE
-    }),
+    headers: { "Content-Type": "application/json", "x-mock-user": userId },
+    body: JSON.stringify({ senderId: userId, content: text }),
   });
-
-  return await res.json();
+  return res.json();
 }
-/* =========================
-   UI COMPONENT
-========================= */
+
+/* ================= UI ================= */
 
 export default function ChatPage() {
   const { user } = useAuth();
-
   const [rooms, setRooms] = useState([]);
   const [activeRoom, setActiveRoom] = useState(null);
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
 
-  // Load chat rooms
   useEffect(() => {
-    if (!user?.id) return;
-
-    fetchChatRooms(user.id).then(data => {
-      setRooms(data.models || data);
-    });
+    if (user?.id)
+      fetchChatRooms(user.id).then(d => setRooms(d.models || d));
   }, [user]);
 
-  // Load messages when room changes
   useEffect(() => {
-    if (!activeRoom || !user?.id) return;
-
-    fetchMessages(activeRoom.id, user.id).then(setMessages);
+    if (activeRoom && user?.id)
+      fetchMessages(activeRoom.id, user.id).then(setMessages);
   }, [activeRoom, user]);
 
-  // Send message
   const handleSend = async () => {
     if (!text.trim()) return;
-
     const msg = await sendMessage(activeRoom.id, text, user.id);
-    setMessages(prev => [...prev, msg]);
+    setMessages(m => [...m, msg]);
     setText("");
   };
 
-  if (!user) return <p>⚠ Please login first</p>;
+  if (!user)
+    return (
+      <div className="h-screen flex items-center justify-center text-gray-400">
+        Please login first
+      </div>
+    );
 
   return (
-    <div style={{ display: "flex", height: "80vh" }}>
-      {/* LEFT: ROOMS */}
-      <div style={{ width: 250, borderRight: "1px solid #ddd", padding: 12 }}>
-        <h3>💬 Chats</h3>
+    <div className="h-[90vh] max-w-6xl mx-auto grid grid-cols-[280px_1fr] bg-white rounded-3xl shadow border overflow-hidden">
+      
+      {/* ROOMS */}
+      <aside className="bg-gray-50 border-r">
+        <div className="px-6 py-4 text-lg font-semibold">Chats</div>
+        <div className="px-3 space-y-1 overflow-y-auto">
+          {rooms.map(r => (
+            <div
+              key={r.id}
+              onClick={() => setActiveRoom(r)}
+              className={`px-4 py-3 rounded-xl cursor-pointer transition
+                ${activeRoom?.id === r.id
+                  ? "bg-black text-white"
+                  : "hover:bg-gray-100 text-gray-700"}
+              `}
+            >
+              {r.name || "Chat Room"}
+            </div>
+          ))}
+        </div>
+      </aside>
 
-        {Array.isArray(rooms) && rooms.map(r => (
-          <div
-            key={r.id}
-            onClick={() => setActiveRoom(r)}
-            style={{
-              padding: 10,
-              marginBottom: 6,
-              cursor: "pointer",
-              background:
-                activeRoom?.id === r.id ? "#eef" : "#f9f9f9",
-              borderRadius: 4,
-            }}
-          >
-            {r.name || "Chat Room"}
-          </div>
-        ))}
-      </div>
-
-      {/* RIGHT: MESSAGES */}
-      <div style={{ flex: 1, padding: 12, display: "flex", flexDirection: "column" }}>
+      {/* CHAT */}
+      <section className="flex flex-col bg-gray-50">
         {!activeRoom ? (
-          <p>Select a chat room</p>
+          <div className="flex-1 flex items-center justify-center text-gray-400">
+            Select a conversation
+          </div>
         ) : (
           <>
-            <h3>{activeRoom.name || "Conversation"}</h3>
+            {/* HEADER */}
+            <div className="px-6 py-4 bg-white border-b text-lg font-medium">
+              {activeRoom.name || "Conversation"}
+            </div>
 
-            {/* MESSAGE LIST */}
-            <div style={{ flex: 1, overflowY: "auto", marginBottom: 10 }}>
-              {messages.map(m => (
-                <div
-                  key={m.id}
-                  style={{
-                    textAlign:
-                      m.senderId === user.id ? "right" : "left",
-                    marginBottom: 6,
-                  }}
-                >
-                  <span
-                    style={{
-                      display: "inline-block",
-                      padding: "6px 10px",
-                      borderRadius: 12,
-                      background:
-                        m.senderId === user.id ? "#cce5ff" : "#eee",
-                    }}
-                  >
-                    {m.content}
-                  </span>
-                </div>
-              ))}
+            {/* MESSAGES */}
+            <div className="flex-1 px-6 py-4 space-y-3 overflow-y-auto">
+              {messages.map(m => {
+                const me = m.senderId === user.id;
+                return (
+                  <div key={m.id} className={`flex ${me ? "justify-end" : "justify-start"}`}>
+                    <div
+                      className={`px-4 py-2 max-w-sm rounded-2xl text-sm
+                        ${me
+                          ? "bg-black text-white rounded-br-md"
+                          : "bg-white border text-gray-800 rounded-bl-md"}
+                      `}
+                    >
+                      {m.content}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* INPUT */}
-            <div style={{ display: "flex", gap: 6 }}>
+            <div className="p-4 bg-white border-t flex gap-3">
               <input
                 value={text}
                 onChange={e => setText(e.target.value)}
-                style={{ flex: 1, padding: 8 }}
-                placeholder="Type a message..."
+                onKeyDown={e => e.key === "Enter" && handleSend()}
+                placeholder="Message..."
+                className="flex-1 px-4 py-2 rounded-full border focus:outline-none focus:ring-2 focus:ring-black"
               />
-              <button onClick={handleSend}>Send</button>
+              <button
+                onClick={handleSend}
+                className="px-5 py-2 rounded-full bg-black text-white hover:opacity-90"
+              >
+                Send
+              </button>
             </div>
           </>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -3,24 +3,32 @@ import { useAuth } from "../contexts/AuthContext";
 import { fetchProfile } from "../api/fetchapi";
 
 /* =========================
-   API FUNCTIONS (ALL HERE)
+   API FUNCTIONS
 ========================= */
 
-// GET all
+// GET all forms
 async function getEvaluationForms() {
   const res = await fetch("/api/evaluation-forms");
   if (!res.ok) throw new Error("Failed to fetch evaluation forms");
   return await res.json();
 }
 
-// POST create
-async function createEvaluationForm(data) {
+// POST create form (ADMIN / TEACHER only)
+async function createEvaluationForm(data, userId) {
   const res = await fetch("/api/evaluation-forms", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-mock-user": userId, // 🔐 send user id to backend
+    },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error("Failed to create evaluation form");
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Permission denied");
+  }
+
   return await res.json();
 }
 
@@ -39,7 +47,7 @@ async function getEvaluationFormsByType(type) {
 }
 
 /* =========================
-   DASHBOARD COMPONENT
+   DASHBOARD
 ========================= */
 
 export default function Dashboard() {
@@ -89,13 +97,25 @@ export default function Dashboard() {
   ========================= */
 
   async function handleCreate() {
-    if (!title || !type) return setError("Title and type required");
+    // 🔐 ROLE CHECK (Frontend)
+    if (user.role !== "admin" && user.role !== "teacher") {
+      return setError("Only admin or teacher can create evaluation forms");
+    }
+
+    if (!title || !type) {
+      return setError("Title and type required");
+    }
 
     try {
-      const newForm = await createEvaluationForm({ title, type });
+      const newForm = await createEvaluationForm(
+        { title, type },
+        user.id
+      );
+
       setForms(prev => [...prev, newForm]);
       setTitle("");
       setType("");
+      setError("");
     } catch (err) {
       setError(err.message);
     }
@@ -119,12 +139,13 @@ export default function Dashboard() {
     }
   }
 
-  if (!user)
+  if (!user) {
     return (
       <p className="text-center mt-10 text-red-500">
         Please log in first.
       </p>
     );
+  }
 
   /* =========================
      UI
@@ -135,7 +156,10 @@ export default function Dashboard() {
 
       {/* HEADER */}
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold">Welcome, {user.id}</h1>
+        <h1 className="text-2xl font-bold">
+          Welcome, {user.name} ({user.role})
+        </h1>
+
         <button
           onClick={logout}
           className="bg-red-500 text-white px-4 py-2 rounded"
@@ -150,7 +174,7 @@ export default function Dashboard() {
         {loadingProfile ? (
           <p>Loading...</p>
         ) : profile ? (
-          <pre className="bg-gray-100 p-3 rounded">
+          <pre className="bg-gray-100 p-3 rounded text-sm">
             {JSON.stringify(profile, null, 2)}
           </pre>
         ) : (
@@ -158,31 +182,35 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* CREATE FORM */}
-      <div className="bg-white p-6 rounded shadow mb-6">
-        <h2 className="font-semibold mb-3">Create Evaluation Form</h2>
+      {/* CREATE FORM (ADMIN / TEACHER ONLY) */}
+      {(user.role === "admin" || user.role === "teacher") && (
+        <div className="bg-white p-6 rounded shadow mb-6">
+          <h2 className="font-semibold mb-3">
+            Create Evaluation Form
+          </h2>
 
-        <input
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          placeholder="Title"
-          className="border p-2 w-full mb-2 rounded"
-        />
+          <input
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            placeholder="Title"
+            className="border p-2 w-full mb-2 rounded"
+          />
 
-        <input
-          value={type}
-          onChange={e => setType(e.target.value)}
-          placeholder="Type (teacher / student)"
-          className="border p-2 w-full mb-2 rounded"
-        />
+          <input
+            value={type}
+            onChange={e => setType(e.target.value)}
+            placeholder="Type (teacher / student)"
+            className="border p-2 w-full mb-2 rounded"
+          />
 
-        <button
-          onClick={handleCreate}
-          className="bg-blue-500 text-white px-4 py-2 rounded"
-        >
-          Create
-        </button>
-      </div>
+          <button
+            onClick={handleCreate}
+            className="bg-blue-500 text-white px-4 py-2 rounded"
+          >
+            Create
+          </button>
+        </div>
+      )}
 
       {/* FILTER */}
       <div className="mb-4">
@@ -220,7 +248,9 @@ export default function Dashboard() {
                 className="border p-4 rounded bg-gray-50 hover:shadow"
               >
                 <h3 className="font-bold">{f.title}</h3>
-                <p className="text-sm text-gray-500">{f.type}</p>
+                <p className="text-sm text-gray-500">
+                  Type: {f.type}
+                </p>
 
                 <button
                   onClick={() => viewById(f.id)}
@@ -236,7 +266,10 @@ export default function Dashboard() {
         )}
       </div>
 
-      {error && <p className="text-red-500 mt-4">{error}</p>}
+      {error && (
+        <p className="text-red-500 mt-4">{error}</p>
+      )}
     </div>
   );
 }
+

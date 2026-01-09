@@ -38,13 +38,15 @@ function AdminNav() {
       { name: "User List", to: "/Users", icon: <User className="w-5 h-5" /> },
       { name: "Assessment", to: "/assessment", icon: <BookOpen className="w-5 h-5" /> },
       { name: "Courses", to: "/Courses", icon: <BookOpen className="w-5 h-5" /> },
-      { name: "Scores", to: "/teacehrScore", icon: <BookOpen className="w-5 h-5" /> },
+      { name: "Scores", to: "/scores", icon: <BookOpen className="w-5 h-5" /> },
       { name: "News", to: "/News", icon: <Info className="w-5 h-5" /> },
       { name: "Banner", to: "/banner", icon: <Info className="w-5 h-5" /> },
       { name: "Orders", to: "/orderlist", icon: <Info className="w-5 h-5" /> },
       { name: "Admin Leave", to: "/Adminleave", icon: <Info className="w-5 h-5" /> },
       { name: "Notifications", to: "/Noti", icon: <Mail className="w-5 h-5" /> },
       { name: "Chat", to: "/Chat", icon: <Mail className="w-5 h-5" /> },
+         { name: "Evaluation", to: "/evaluation", icon: <Info className="w-5 h-5" /> },
+       { name: "Medical Record", to: "/MedicalRecord", icon: <Info className="w-5 h-5" /> },
     ],
 
     teacher: [
@@ -52,11 +54,14 @@ function AdminNav() {
       { name: "Student List", to: "/Studentlist", icon: <BookOpen className="w-5 h-5" /> },
       { name: "Assessment", to: "/assessment", icon: <BookOpen className="w-5 h-5" /> },
       { name: "Courses", to: "/Courses", icon: <BookOpen className="w-5 h-5" /> },
-      { name: "Scores", to: "/teacehrScore", icon: <BookOpen className="w-5 h-5" /> },
+      { name: "Scores", to: "/scores", icon: <BookOpen className="w-5 h-5" /> },
       { name: "Teacher Leave", to: "/Teacherleave", icon: <Info className="w-5 h-5" /> },
       { name: "Evaluation", to: "/evaluation", icon: <Info className="w-5 h-5" /> },
       { name: "Notifications", to: "/Noti", icon: <Mail className="w-5 h-5" /> },
       { name: "Chat", to: "/Chat", icon: <Mail className="w-5 h-5" /> },
+         { name: "Evaluation", to: "/evaluation", icon: <Info className="w-5 h-5" /> },
+       { name: "Medical Record", to: "/MedicalRecord", icon: <Info className="w-5 h-5" /> },
+      
     ],
 
     student: [

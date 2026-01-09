@@ -27,6 +27,8 @@ import OrderDetail from './pages/orderdetail.jsx';
 import TeacherScore from './pages/teacherScore.jsx';
 import StudentProfile from './components/StudentProfile.jsx';
 import MedicalRclist from './pages/MedicalRecordList.jsx';
+import MedicalRecordCreate from './pages/MedicalRecordCreate.jsx';
+
 import Noti from './components/Noti.jsx';
 import Evalution from './pages/evaluation.jsx';
 import Chatbox from './components/Chatbox.jsx';
@@ -66,9 +68,11 @@ const router = createBrowserRouter([
       { path: "/orderlist", element: <Orderlist /> },
       { path: "/orderlist/create", element: <OrderCreate /> },
        { path: "/orderdetail/:id", element: <OrderDetail /> },
-         { path: "/teacehrScore", element: <TeacherScore /> },
+         { path: "/scores", element: <TeacherScore /> },
          {path: "/StudentProfile", element: <StudentProfile /> },
            {path: "/MedicalRecord", element: <MedicalRclist /> },
+    
+{ path: "/MedicalRecord/create", element: <MedicalRecordCreate /> },
            {path: "/Noti", element: <Noti /> },
             {path: "/Chat", element: <Chatbox /> },
                {path: "/evaluation", element: <Evalution /> },
